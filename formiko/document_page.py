@@ -287,10 +287,18 @@ class DocumentPage(Gtk.Box):
                 text = self.editor.text
                 self._words_count = sum(1 for _ in RE_WORD.finditer(text))
                 self._chars_count = sum(1 for _ in RE_CHAR.finditer(text))
+                position = (
+                    self.editor.position
+                    if (
+                        self._window.preferences.auto_scroll
+                        and self._window.cache.view != View.PREVIEW
+                    )
+                    else self.renderer.position
+                )
                 self.renderer.render(
                     text,
                     self.editor.file_path,
-                    self.editor.position,
+                    position,
                 )
                 self.emit(
                     "words-count-changed",

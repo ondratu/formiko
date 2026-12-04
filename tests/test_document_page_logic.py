@@ -16,6 +16,7 @@ with contextlib.suppress(ValueError):
 from formiko import document_page  # noqa: E402
 from formiko.document_page import DocumentPage  # noqa: E402
 from formiko.editor import EditorType  # noqa: E402
+from formiko.user import View  # noqa: E402
 
 
 def _page(editor_type=EditorType.SOURCE, **kwargs):
@@ -24,7 +25,7 @@ def _page(editor_type=EditorType.SOURCE, **kwargs):
         editor=Mock(),
         renderer=Mock(),
         preferences=SimpleNamespace(parser="rst", auto_scroll=True),
-        _window=Mock(),
+        _window=Mock(cache=SimpleNamespace(view=View.BOTH)),
         _preview_file="",
         _last_changes=0,
         _words_count=0,
@@ -203,6 +204,35 @@ def test_refresh_from_source_renders_new_changes(timers):
     page.emit.assert_called_once_with("words-count-changed", 3, 11)
     page._window.wakatime.heartbeat.assert_called_once()
     assert timers.timeout[0][0] == 100
+
+
+@pytest.mark.parametrize(
+    ("view", "auto_scroll", "expected_position"),
+    [
+        (View.PREVIEW, True, 0.7),
+        (View.BOTH, False, 0.7),
+        (View.BOTH, True, 0.3),
+    ],
+)
+@pytest.mark.usefixtures("timers")
+def test_refresh_from_source_preserves_visible_scroll_position(
+    view, auto_scroll, expected_position,
+):
+    """Use preview scroll unless auto-scroll follows a visible editor."""
+    page = _page()
+    page._window.cache.view = view
+    page._window.preferences.auto_scroll = auto_scroll
+    page.editor.changes = 1
+    page.editor.text = "updated"
+    page.editor.file_path = "/a.rst"
+    page.editor.position = 0.3
+    page.renderer.position = 0.7
+
+    DocumentPage._refresh_from_source(page)
+
+    assert page.renderer.render.call_args.args == (
+        "updated", "/a.rst", expected_position,
+    )
 
 
 def test_refresh_from_source_skips_unchanged_unless_forced(timers):

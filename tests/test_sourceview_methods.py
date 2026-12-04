@@ -370,16 +370,31 @@ def test_period_save_disabled_does_not_rearm(monkeypatch):
 
 
 def test_external_change_reload_keeps_cursor(monkeypatch):
-    """Answering "yes" reloads the file at the current cursor offset."""
+    """Answering "yes" reloads the file at the current line and column."""
     monkeypatch.setattr(sourceview, "timeout_add", lambda *_a: None)
-    sv = _Adapter("abcdef")
-    sv.text_buffer.place_cursor(sv.text_buffer.get_iter_at_offset(3))
+    sv = _Adapter("first\nabcdef")
+    _, cursor = sv.text_buffer.get_iter_at_line_offset(1, 3)
+    sv.text_buffer.place_cursor(cursor)
     sv._SourceView__file_name = "a.rst"
     sv._SourceView__pause_period = True
     sv.read_from_file = Mock()
     sv._on_file_changed_response(None, "yes", 99)
-    sv.read_from_file.assert_called_once_with("a.rst", 3)
+    sv.read_from_file.assert_called_once_with("a.rst", -1, (1, 3))
     assert sv._SourceView__pause_period is False
+
+
+def test_read_from_file_restores_line_column_and_clamps_to_file(tmp_path):
+    """Reloading preserves a line/column even when the new file is shorter."""
+    path = tmp_path / "a.rst"
+    path.write_text("new\nxy", encoding="utf-8")
+    sv = _Adapter()
+
+    sv.read_from_file(str(path), -1, (4, 8))
+
+    cursor = sv.text_buffer.get_iter_at_mark(sv.text_buffer.get_insert())
+    assert cursor.get_line() == 1
+    assert cursor.get_line_offset() == 2
+    assert sv.text == "new\nxy"
 
 
 def test_external_change_ignore_remembers_ctime(monkeypatch):

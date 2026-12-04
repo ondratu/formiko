@@ -538,8 +538,12 @@ class SourceView(Gtk.ScrolledWindow, ActionHelper):
         """Handle response from the file-changed dialog."""
         if response == "yes":
             cursor = self.text_buffer.get_insert()
-            offset = self.text_buffer.get_iter_at_mark(cursor).get_offset()
-            self.read_from_file(self.__file_name, offset)
+            position = self.text_buffer.get_iter_at_mark(cursor)
+            self.read_from_file(
+                self.__file_name,
+                -1,
+                (position.get_line(), position.get_line_offset()),
+            )
         else:
             self.__last_ctime = last_ctime
         self.__pause_period = False
@@ -556,8 +560,12 @@ class SourceView(Gtk.ScrolledWindow, ActionHelper):
                 idle_add(self.save_to_file)
             timeout_add_seconds(self.period_save, self.period_save_thread)
 
-    def read_from_file(self, file_name, offset=0):
-        """Read file and set all states."""
+    def read_from_file(self, file_name, offset=0, line_position=None):
+        """Read file and set all states.
+
+        If *line_position* is provided, restore the cursor to its line and
+        column instead of using the absolute character *offset*.
+        """
         self.__file_name = file_name
         self._file_info = None
         self.refresh_editorconfig()
@@ -574,7 +582,18 @@ class SourceView(Gtk.ScrolledWindow, ActionHelper):
                 timeout_add(200, self._ask_encoding, raw, self._file_info)
 
         self.text_buffer.set_modified(False)
-        if offset > -1:
+        if line_position is not None and self.text_buffer.get_line_count():
+            line, column = line_position
+            line = min(max(line, 0), self.text_buffer.get_line_count() - 1)
+            _, cursor = self.text_buffer.get_iter_at_line(line)
+            line_end = cursor.copy()
+            line_end.forward_to_line_end()
+            cursor.forward_chars(
+                min(max(column, 0), line_end.get_line_offset()),
+            )
+            self.text_buffer.place_cursor(cursor)
+            idle_add(self.scroll_to_cursor, cursor)
+        elif offset > -1:
             cursor = self.text_buffer.get_iter_at_offset(offset)
             self.text_buffer.place_cursor(cursor)
             idle_add(self.scroll_to_cursor, cursor)

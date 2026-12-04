@@ -39,6 +39,7 @@ Version 2.1.0.dev
     encoding to use for a file that is not valid UTF-8
   * Fix missing toolbar icons for inline code, blockquote and header level
     when installed with pip
+  * Keep the cursor and preview position when reloading a changed file
 
 Version 2.0.0
 
