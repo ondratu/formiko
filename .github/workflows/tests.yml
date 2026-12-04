@@ -95,6 +95,29 @@ jobs:
           mkdir -m 700 "$runtime_dir"
           env -u DISPLAY -u WAYLAND_DISPLAY \
             XDG_RUNTIME_DIR="$runtime_dir" \
-            dbus-run-session -- \
-            mutter --wayland --no-x11 --sm-disable --headless -- \
-            python3 -m pytest -m gtk_integration -q
+            dbus-run-session -- bash -euo pipefail <<'EOF'
+          mutter --wayland --no-x11 --headless &
+          mutter_pid=$!
+          cleanup() {
+            kill "$mutter_pid" 2>/dev/null || true
+            wait "$mutter_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          for _ in $(seq 1 50); do
+            if [ -S "$XDG_RUNTIME_DIR/wayland-0" ]; then
+              break
+            fi
+            if ! kill -0 "$mutter_pid" 2>/dev/null; then
+              wait "$mutter_pid"
+              exit 1
+            fi
+            sleep 0.1
+          done
+          if [ ! -S "$XDG_RUNTIME_DIR/wayland-0" ]; then
+            echo "Mutter did not create its Wayland socket" >&2
+            exit 1
+          fi
+
+          WAYLAND_DISPLAY=wayland-0 python3 -m pytest -m gtk_integration -q
+          EOF
