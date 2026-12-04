@@ -132,6 +132,20 @@ def test_file_type_enables_list_features_for_markup(monkeypatch):
     page._window.wakatime.heartbeat.assert_called_once_with("", "json")
 
 
+def test_file_type_does_not_reset_renderer_for_same_parser(monkeypatch):
+    """Reloading a file with the same parser keeps the WebKit page context."""
+    monkeypatch.setattr(
+        document_page, "resolve_ext_parser", lambda _e, _p: "rst",
+    )
+    page = _page(fmt_actions=Mock())
+    page.renderer.get_parser.return_value = "rst"
+    page.file_path = ""
+
+    DocumentPage._on_file_type(page, None, ".rst")
+
+    page.renderer.set_parser.assert_not_called()
+
+
 def test_file_type_updates_file_browser_directory(monkeypatch):
     """The sidebar follows the opened file's directory."""
     monkeypatch.setattr(
@@ -207,21 +221,23 @@ def test_refresh_from_source_renders_new_changes(timers):
 
 
 @pytest.mark.parametrize(
-    ("view", "auto_scroll", "expected_position"),
+    ("view", "editor_visible", "auto_scroll", "expected_position"),
     [
-        (View.PREVIEW, True, 0.7),
-        (View.BOTH, False, 0.7),
-        (View.BOTH, True, 0.3),
+        (View.PREVIEW, False, True, 0.7),
+        (View.BOTH, False, True, 0.7),
+        (View.BOTH, True, False, 0.7),
+        (View.BOTH, True, True, 0.3),
     ],
 )
 @pytest.mark.usefixtures("timers")
 def test_refresh_from_source_preserves_visible_scroll_position(
-    view, auto_scroll, expected_position,
+    view, editor_visible, auto_scroll, expected_position,
 ):
-    """Use preview scroll unless auto-scroll follows a visible editor."""
+    """Only follow editor scroll when it is visible and auto-scroll is on."""
     page = _page()
     page._window.cache.view = view
     page._window.preferences.auto_scroll = auto_scroll
+    page.editor.get_visible.return_value = editor_visible
     page.editor.changes = 1
     page.editor.text = "updated"
     page.editor.file_path = "/a.rst"

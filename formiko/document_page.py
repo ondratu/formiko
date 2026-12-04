@@ -184,7 +184,8 @@ class DocumentPage(Gtk.Box):
     def _on_file_type(self, _widget, ext):
         parser = resolve_ext_parser(ext, self.preferences.parser)
         self.preferences.parser = parser
-        self.renderer.set_parser(parser)
+        if self.renderer.get_parser() != parser:
+            self.renderer.set_parser(parser)
         if self.editor_type == EditorType.SOURCE:
             self.fmt_actions.set_parser(parser)
             self.editor.change_mime_type(parser)
@@ -291,7 +292,7 @@ class DocumentPage(Gtk.Box):
                     self.editor.position
                     if (
                         self._window.preferences.auto_scroll
-                        and self._window.cache.view != View.PREVIEW
+                        and self.editor.get_visible()
                     )
                     else self.renderer.position
                 )
