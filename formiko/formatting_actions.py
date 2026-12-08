@@ -68,7 +68,12 @@ class FormattingActionGroup(Gio.SimpleActionGroup):
 
     # (action-name, icon, tooltip, markup-dict) for each inline button
     _INLINE_DEFS: ClassVar = (
-        ("bold-text", "format-text-bold-symbolic", "Bold", _MARKUP_BOLD),
+        (
+            "bold-text",
+            "format-text-bold-symbolic",
+            "Bold",
+            _MARKUP_BOLD
+        ),
         (
             "italic-text",
             "format-text-italic-symbolic",
