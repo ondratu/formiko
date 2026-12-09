@@ -40,6 +40,10 @@ Version 2.1.0.dev
   * Fix missing toolbar icons for inline code, blockquote and header level
     when installed with pip
   * Keep the cursor and preview position when reloading a changed file
+  * Fix missing toolbar icons with icon themes that lack them (KDE Breeze,
+    WhiteSur, ...) and in the Flatpak: Formiko now ships its own symbolic
+    icons (GNOME Icon Development Kit, CC0) and uses them whenever the
+    theme has no icon of that name
 
 Version 2.0.0
 

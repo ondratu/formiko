@@ -63,9 +63,9 @@ package. None of the following has a "look next to the exe" fallback, so
 - **`share/`** - GtkSourceView's RelaxNG schemas (its `.lang` files load from
   a GResource bundle, but the schemas that validate them are real files) and
   the icon themes (toolbar and menu icons come from GTK's icon theme lookup,
-  not from any resource bundle). The app icon (About dialog) and the symbolic
-  toolbar icons the MSYS2 Adwaita theme lacks are added to the hicolor
-  fallback theme.
+  not from any resource bundle). The app icon (About dialog) is added to the
+  hicolor fallback theme. Formiko's own symbolic toolbar icons are staged to
+  `share/formiko/icons`, which the application adds to the icon search path.
 - **Licences** of the MSYS2 packages, shown by the installer.
 
 `formiko/data` (About dialog authors, JSON folding assets) is added to the

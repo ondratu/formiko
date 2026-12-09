@@ -22,6 +22,7 @@ from formiko.dialogs import (
     about_dialog,
 )
 from formiko.editor import EditorType
+from formiko.icons import register_icons
 from formiko.shortcuts import ShortcutsWindow
 from formiko.window import AppWindow
 
@@ -81,6 +82,7 @@ class Application(Adw.Application):
     def do_startup(self):
         """'do_startup' application handler."""
         Adw.Application.do_startup(self)
+        register_icons()
 
         action = SimpleAction.new("new-window", None)
         action.connect("activate", self.on_new_window)

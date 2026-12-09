@@ -47,13 +47,17 @@ def icons_data():
                 [f"icons/{size}x{size}/formiko.png"],
             ),
         )
-    # toolbar icons missing from the stock Adwaita theme
+    # Symbolic icons used by the toolbars. They live in Formiko's own
+    # directory (not the shared hicolor theme, to avoid file conflicts with
+    # other packages) and are added to the icon search path at startup,
+    # see formiko/icons.py.
     icons.append(
         (
-            f"{_path}/scalable/actions",
+            "share/formiko/icons/hicolor/scalable/actions",
             [
                 f"icons/symbolic/{name}"
                 for name in sorted(listdir("icons/symbolic"))
+                if name.endswith(".svg")
             ],
         ),
     )

@@ -20,13 +20,16 @@ cp -r "$MINGW_PREFIX"/share/glib-2.0/schemas "$runtime/glib-schemas"
 cp -r "$MINGW_PREFIX"/share/gtksourceview-5 "$runtime/share/gtksourceview-5"
 cp -r "$MINGW_PREFIX"/share/icons "$runtime/share/icons"
 
-# The app icon and the symbolic toolbar icons the MSYS2 Adwaita theme lacks
-# go into hicolor, the fallback theme.
+# The app icon goes into hicolor, the fallback theme. The symbolic toolbar
+# icons are installed to Formiko's own directory like in a regular install;
+# the application adds it to the icon search path (formiko/icons.py).
 hicolor=$runtime/share/icons/hicolor
-mkdir -p "$hicolor"/scalable/apps "$hicolor"/scalable/actions
+mkdir -p "$hicolor"/scalable/apps
 cp icons/formiko.svg "$hicolor"/scalable/apps/
-cp icons/symbolic/*.svg "$hicolor"/scalable/actions/
 rm -f "$hicolor"/icon-theme.cache
+actions=$runtime/share/formiko/icons/hicolor/scalable/actions
+mkdir -p "$actions"
+cp icons/symbolic/*.svg "$actions"/
 
 # Licence texts of the bundled MSYS2 packages, shown by the installer.
 cp -r "$MINGW_PREFIX"/share/licenses "$runtime/licenses"
